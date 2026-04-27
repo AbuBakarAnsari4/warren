@@ -6,8 +6,7 @@ import operator
 from enum import Enum
 
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
-from langchain.tools.render import format_tool_to_openai_function
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool
 from langgraph.prebuilt import ToolNode
 from langgraph.graph import END, StateGraph, MessagesState
@@ -19,8 +18,8 @@ import requests
 st.set_page_config(page_title="Warren Buffett AI Agent", layout="wide")
 
 # Access secrets
-if not st.secrets["GOOGLE_API_KEY"]:
-    st.error("Missing GOOGLE_API_KEY in secrets")
+if not st.secrets["OPENAI_API_KEY"]:
+    st.error("Missing OPENAI_API_KEY in secrets")
     st.stop()
     
 if not st.secrets["FINANCIAL_DATASETS_API_KEY"]:
@@ -32,7 +31,7 @@ if not st.secrets["TAVILY_API_KEY"]:
     st.stop()
 
 # Set environment variables from secrets
-os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
+os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
 os.environ["FINANCIAL_DATASETS_API_KEY"] = st.secrets["FINANCIAL_DATASETS_API_KEY"] 
 os.environ["TAVILY_API_KEY"] = st.secrets["TAVILY_API_KEY"]
 
@@ -105,8 +104,8 @@ def create_agent():
     tool_node = ToolNode(tools)
 
     # Set up the model
-    google_model = ChatGoogleGenerativeAI(
-        model="gemini-1.5-pro", 
+    google_model = ChatOpenAI(
+        model="gpt-4o-mini",
         temperature=0
     ).bind_tools(tools)
 
